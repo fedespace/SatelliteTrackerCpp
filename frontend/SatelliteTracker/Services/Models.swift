@@ -16,6 +16,7 @@ struct GroundTrackPoint: Codable {
     let lat: Double
     let lon: Double
     let alt: Double
+    let classification: String
 }
 
 struct TleRequest: Codable {
@@ -85,7 +86,26 @@ extension Pass {
     ]
 }
 
+struct AlertRequest: Codable {
+    var input: String = ""
+    var item: String = ""
+    var start: String = ""
+    var end: String = ""
+    var lat: String = ""
+    var lon: String = ""
+    var alt: String = ""
+    var mask: Int
+    var visible: Bool
+    var expQuality: String
+    var alertLeadTime: Int
+}
 
+struct AlertResponse: Codable {
+    var id: Int
+    var aos: String = ""
+    var quality: String = ""
+    var visible: Bool = false
+}
 
 struct SatelliteDetails: Codable {
     var objectName: String

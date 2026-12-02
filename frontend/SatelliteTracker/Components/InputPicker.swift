@@ -9,9 +9,9 @@ import SwiftUI
 
 // Picker options for user input selection
 enum InputOptions: String, CaseIterable {
-    case name
-    case norad
-    case tle
+    case name = "NAME"
+    case norad = "NORAD"
+    case tle = "TLE"
 }
 
 struct InputPicker: View {

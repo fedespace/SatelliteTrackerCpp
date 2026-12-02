@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(ROOT REQUIRED COMPONENTS Graf Core RIO Hist Gpad)
+find_package(OpenSSL REQUIRED)
 
 # These are files called by the executable with this name. More executables can be created with different names and called.
 add_executable(SatelliteTracker 
@@ -35,14 +35,19 @@ set_source_files_properties(
 target_include_directories(sgp4 PUBLIC external/sgp4)
 target_include_directories(SatelliteTracker PRIVATE external/httpLib)
 target_link_libraries(SatelliteTracker PRIVATE sgp4)
+ 
+set(OPENSSL_ROOT_DIR /opt/homebrew/opt/openssl@3)
+find_package(OpenSSL 3.0 REQUIRED)
+
+# Enables HTTPS in cpp-httplib
+target_compile_definitions(SatelliteTracker PRIVATE CPPHTTPLIB_OPENSSL_SUPPORT)
+
+target_link_libraries(SatelliteTracker PRIVATE
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    "-framework CoreFoundation"
+    "-framework Security"
+)
 
 # For ROOT library (developed by CERN)
 target_include_directories(SatelliteTracker PRIVATE src)
-target_link_libraries(SatelliteTracker
-    PRIVATE
-        ROOT::Graf
-        ROOT::Core
-        ROOT::RIO
-        ROOT::Hist
-        ROOT::Gpad
-)

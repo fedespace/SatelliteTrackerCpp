@@ -12,8 +12,7 @@ enum GroundTrackError: Error {
 }
 
 enum IPaddress: String {
-    //case genericIP = "localhost"
-    case genericIP = "localhost"
+    case genericIP = "127.0.0.1"
 }
 
 struct GroundTrackService {
@@ -47,6 +46,7 @@ struct GroundTrackService {
             // Converting input (TLE) to JSON for the server
             request.httpBody = try JSONEncoder().encode(tle) // from swift to JSON and then to server
             let (data, _) = try await URLSession.shared.data(for:request)
+            print(String(data: data, encoding: .utf8) ?? "no data")
             return try JSONDecoder().decode([String: GroundTrackPoint].self, from: data)
         case InputOptions.name:
             // Parse the Name object (if spaces are present)

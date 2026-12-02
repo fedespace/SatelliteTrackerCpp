@@ -28,10 +28,10 @@ struct Map3d: View {
     var apo: Int {detailsSatellite.apogee}
     var peri: Int {detailsSatellite.perigee}
     var period: Double {detailsSatellite.period}
-    var orbitType: String {detailsSatellite.orbitType}
+    var orbitType: String {gtViewModel.classification}//String {detailsSatellite.orbitType}
     var altitude: Int {(apo + peri)/2}
     var semimajorAxis: Double {Double(apo + peri)/2 + 6371}
-    var meanSpeed: Double {2*Double.pi*semimajorAxis/period}
+    var meanSpeed: Int {Int(2*Double.pi*semimajorAxis/period)}
     var revsDay: Double {1440/period}
     var ecc: Double {
         var rEarth = 6371 // mean value [km]
@@ -291,9 +291,9 @@ struct Map3d: View {
         orbitType: "SSO"
     )
     mockGt.points = [
-        "0": GroundTrackPoint(line1: "1 25544U 98067A...", line2: "2 25544  51.6400...", name: "ISS (ZARYA)", norad: "25544", lat: 45.0, lon: -30.0, alt: 1200),
-        "1": GroundTrackPoint(line1: "1 25544U 98067A...", line2: "2 25544  51.6400...", name: "ISS (ZARYA)", norad: "25544", lat: 46.2, lon: -25.5, alt: 1200),
-        "2": GroundTrackPoint(line1: "1 25544U 98067A...", line2: "2 25544  51.6400...", name: "ISS (ZARYA)", norad: "25544", lat: 47.1, lon: -20.1, alt: 1200)
+        "0": GroundTrackPoint(line1: "1 25544U 98067A...", line2: "2 25544  51.6400...", name: "ISS (ZARYA)", norad: "25544", lat: 45.0, lon: -30.0, alt: 1200, classification: "LEO"),
+        "1": GroundTrackPoint(line1: "1 25544U 98067A...", line2: "2 25544  51.6400...", name: "ISS (ZARYA)", norad: "25544", lat: 46.2, lon: -25.5, alt: 1200, classification: "LEO"),
+        "2": GroundTrackPoint(line1: "1 25544U 98067A...", line2: "2 25544  51.6400...", name: "ISS (ZARYA)", norad: "25544", lat: 47.1, lon: -20.1, alt: 1200, classification: "LEO")
     ]
     return Map3d(gtViewModel: .constant(mockGt), detailsSatellite: .constant(satelliteDetails), coord3dmap: .constant(mockGt.coord3dmap), startTime: .constant(Date.now), endTime: .constant(Date.now.addingTimeInterval(86400)))
 }

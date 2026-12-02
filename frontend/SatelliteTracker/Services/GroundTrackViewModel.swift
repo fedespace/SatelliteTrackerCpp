@@ -24,6 +24,7 @@ class GroundTrackViewModel {
     var tleLine2: String {
         points.values.first?.line2 ?? ""
     }
+    var classification: String = ""
     var coord3dmap: [SIMD3<Float>] {
         func latLonAltToSCNVector3(lat: Double, lon: Double, alt: Double) -> SIMD3<Float> {
             let deg2rad = Double.pi / 180
@@ -42,6 +43,7 @@ class GroundTrackViewModel {
     
     var satName: String = ""
     var norad: String = ""
+
     
     func fetchGroundTrack(inputType: InputOptions, searchItem: String, start: Date, end: Date, step: String) async {
         isLoading = true
@@ -49,6 +51,7 @@ class GroundTrackViewModel {
             points = try await GroundTrackService().fetchGroundTrack(inputType: inputType, searchItem: searchItem, start: start, end: end, step: step)
             satName = points.first?.value.name ?? ""
             norad = points.first?.value.norad ?? ""
+            classification = points.first?.value.classification ?? ""
         } catch {
             errorMessage = error.localizedDescription
         }

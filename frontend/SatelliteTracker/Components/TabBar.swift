@@ -28,6 +28,8 @@ struct TabBar: View {
     @State private var showDetails: Bool = false
     @State private var offsetBubble: CGFloat = -120.0
     @State private var detailsSatellite: SatelliteDetails = .empty
+    @State private var alertModel = AlertsModel()
+
     
     var body: some View {
         
@@ -42,7 +44,7 @@ struct TabBar: View {
             case .menu_gs:
                 GS(satellite: $sat, startTime: $startTime, endTime: $endTime, inputType: $inputType, searchItem: $searchItem, gtViewModel: $gtViewModel)
             case .menu_alerts:
-                Alert()
+                Alert(alertModel: $alertModel)
             case .menu_settings:
                 Settings()
             }

@@ -5,8 +5,8 @@
 std::vector<GroundTrack> propagate (Tle tle, TimeUTC start, TimeUTC end, double step) {
 
     // Get the orbit type straight away
-    std::string orbit_class = orbit_type(tle);
-    auto [maxDT, deg] = max_delta(orbit_class);
+    std::string classification = orbit_type(tle);
+    auto [maxDT, deg] = max_delta(classification);
 
     // Init of the structure "satrec"
     // Fetch param from TLE
@@ -69,7 +69,7 @@ std::vector<GroundTrack> propagate (Tle tle, TimeUTC start, TimeUTC end, double 
         lat_vec.push_back(lat);
         lon_vec.push_back(lon);
         alt_vec.push_back(alt);
-        GroundTrack single_point = {tle.line1, tle.line2, tle.name, parameters.satnString, time_c, lat, lon, alt};
+        GroundTrack single_point = {tle.line1, tle.line2, tle.name, parameters.satnString, time_c, lat, lon, alt, classification};
         gt.push_back(single_point);
         
         // Update for the next iteration
@@ -95,6 +95,7 @@ nlohmann::json serialize_gt(std::vector<GroundTrack> gt) {
         result[time_string]["lat"] = gt[i].lat;
         result[time_string]["lon"] = gt[i].lon;
         result[time_string]["alt"] = gt[i].alt;
+        result[time_string]["classification"] = gt[i].classification;
     }
 
     return result;

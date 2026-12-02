@@ -50,7 +50,8 @@ struct Alert: View {
     @State private var lat: String = ""
     @State private var lon: String = ""
     @State private var alt: String = ""
-    @State private var location: Loc = .custom //need to request authorization before managing the current
+    @State private var location: Loc = .custom
+    @State private var locationService = LocationService()
     @FocusState private var alertFocus: Bool
     @State private var offsetCoord: CGFloat = CGFloat()
     @State private var startAlert = Date()
@@ -64,7 +65,17 @@ struct Alert: View {
     @State private var desiredAlertTime = 15
     @State private var alertSaved = false
     @State private var scaleEffectSave = 1.4
-    @State private var customLocation = false
+    @State private var automaticLocation = false
+    @State private var inputType: InputOptions = .name
+    @State private var activeWindow: Double = 0.0
+    @Binding var alertModel: AlertsModel
+    var alertTimeformatter: DateFormatter {
+        let f = DateFormatter()
+        f.dateFormat = "'You will receive your next alert on' EEE, d MMM 'at' hh:mm:ss"
+        f.timeZone = .current
+        return f
+    }
+    
     
     var body: some View {
         
@@ -105,7 +116,7 @@ struct Alert: View {
                 .padding(.horizontal, 30)
                 
                 HStack {
-                    Text("\(Image(systemName: "mappin.and.ellipse")) Custom observer location")
+                    Text("\(Image(systemName: "mappin.and.ellipse")) Automatic location")
                         .foregroundStyle(Color.ivoryMist)
                         .font(.subtitleAlerts)
                         .kerning(2)
@@ -113,112 +124,75 @@ struct Alert: View {
                     
                     
                     RoundedRectangle(cornerRadius: 20)
-                        .fill(customLocation ? Color.jungleTeal : Color.ivoryMist.opacity(0.3))
+                        .fill(automaticLocation ? Color.jungleTeal : Color.ivoryMist.opacity(0.3))
                         .frame(width: 40, height: 20)
                         .overlay {
                             RoundedRectangle(cornerRadius: 20)
                                 .fill(Color.ivoryMist)
                                 .frame(width: 25, height: 20)
-                                .offset(x: customLocation ? 7.5 : -10)
+                                .offset(x: automaticLocation ? 7.5 : -10)
                         }
                         .onTapGesture {
                             withAnimation(.easeInOut(duration: 0.5)) {
-                                customLocation.toggle()
+                                automaticLocation.toggle()
                             }
+                            Task {
+                                await locationService.requestLocation()
+                            }
+                        }
+                        .onChange(of: locationService.latitude) {
+                            lat = locationService.latitude ?? ""
+                            lon = locationService.longitude ?? ""
+                            alt = locationService.altitude ?? ""
                         }
                         .padding(.top, 2)
                 }
                 .padding(.top, 15)
                 .padding(.horizontal, 30)
                 
-                
-                HStack {
-                    //                        HStack {
-                    //                            Text("CURRENT")
-                    //                                .onTapGesture {
-                    //                                    withAnimation(.easeInOut(duration: 0.7)) {
-                    //                                        location = .myLocation
-                    //                                        offsetCoord = CGFloat(-10.0) // vertical coordinate
-                    //                                    }
-                    //                                }
-                    //                                .animation(.easeInOut(duration: 0.3), value: location)
-                    //                                .foregroundStyle(
-                    //                                    (location == .myLocation) ? Color.black.opacity(0.8) : Color.black.opacity(0.3)
-                    //                                )
-                    //                                .font(Font.locationToggle)
-                    //
-                    //                            Text("•")
-                    //                                .foregroundStyle(Color.black).opacity(0.4)
-                    //                                .font(Font.locationToggle)
-                    //
-                    //
-                    //                            Text("CUSTOM")
-                    //                                .onTapGesture {
-                    //                                    withAnimation(.easeInOut(duration: 0.7)) {
-                    //                                        location = .custom
-                    //                                        offsetCoord = CGFloat(0.0)
-                    //                                    }
-                    //                                }
-                    //                                .animation(.easeInOut(duration: 0.3), value: location)
-                    //                                .foregroundStyle(
-                    //                                    (location == .custom) ? Color.black.opacity(0.8) : Color.black.opacity(0.3)
-                    //                                )
-                    //                                .font(Font.locationToggle)
-                    //
-                    //                        }
-                    //                        .padding(.bottom, 3)
-                    //                        .padding(.top, 5)
-                    //                        .frame(maxWidth: .infinity)
-                    //                        .glassEffect(.regular.tint(.white.opacity(0.7)))
-                    //                        .padding(.top, 3)
-                    
-                    
-                    
-                    if (customLocation) {
-                        HStack (spacing: 10) {
-                            
-                            TextField(
-                                "",
-                                text: $lat,
-                                prompt: Text("Lat".uppercased()).kerning(2).foregroundStyle(Color.ivoryMist.opacity(0.4))
-                            )
-                            .focused($alertFocus)
-                            .keyboardType(.numberPad)
-                            .font(.locationToggle)
-                            .multilineTextAlignment(.center)
-                            .frame(width: 60, height: 25)
-                            .glassEffect(.clear, in: .rect(cornerRadius: 20))
-                            
-                            TextField(
-                                "",
-                                text: $lon,
-                                prompt: Text("Lon".uppercased()).kerning(2).foregroundStyle(Color.ivoryMist.opacity(0.4))
-                            )
-                            .focused($alertFocus)
-                            .keyboardType(.numberPad)
-                            .font(.locationToggle)
-                            .multilineTextAlignment(.center)
-                            .frame(width: 60, height: 25)
-                            .glassEffect(.clear, in: .rect(cornerRadius: 20))
-                            
-                            TextField(
-                                "",
-                                text: $alt,
-                                prompt: Text("Alt".uppercased()).kerning(2).foregroundStyle(Color.ivoryMist.opacity(0.4))
-                            )
-                            .focused($alertFocus)
-                            .keyboardType(.numberPad)
-                            .font(.locationToggle)
-                            .multilineTextAlignment(.center)
-                            .frame(width: 60, height: 25)
-                            .glassEffect(.clear, in: .rect(cornerRadius: 20))
-                        }
-                        .padding(.leading, 55)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .transition(.offset(y: -10).combined(with: .opacity))
-                        .padding(.top, -5)
+                if (!automaticLocation) {
+                    HStack (spacing: 10) {
+                        
+                        TextField(
+                            "",
+                            text: $lat,
+                            prompt: Text("Lat".uppercased()).kerning(2).foregroundStyle(Color.ivoryMist.opacity(0.4))
+                        )
+                        .focused($alertFocus)
+                        .keyboardType(.numberPad)
+                        .font(.locationToggle)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 60, height: 25)
+                        .glassEffect(.clear, in: .rect(cornerRadius: 20))
+                        
+                        TextField(
+                            "",
+                            text: $lon,
+                            prompt: Text("Lon".uppercased()).kerning(2).foregroundStyle(Color.ivoryMist.opacity(0.4))
+                        )
+                        .focused($alertFocus)
+                        .keyboardType(.numberPad)
+                        .font(.locationToggle)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 60, height: 25)
+                        .glassEffect(.clear, in: .rect(cornerRadius: 20))
+                        
+                        TextField(
+                            "",
+                            text: $alt,
+                            prompt: Text("Alt".uppercased()).kerning(2).foregroundStyle(Color.ivoryMist.opacity(0.4))
+                        )
+                        .focused($alertFocus)
+                        .keyboardType(.numberPad)
+                        .font(.locationToggle)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 60, height: 25)
+                        .glassEffect(.clear, in: .rect(cornerRadius: 20))
                     }
-                    
+                    .padding(.leading, 55)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.offset(y: -10).combined(with: .opacity))
+                    .padding(.top, -5)
                 }
                 
                 Text("\(Image(systemName: "ellipsis.calendar")) Active window")
@@ -228,28 +202,6 @@ struct Alert: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 25)
                     .padding(.horizontal, 30)
-                
-//                HStack {
-//                    Text("Start")
-//                        .font(Font.locationToggle)
-//                        .foregroundStyle(Color.ivoryMist)
-//                        .kerning(1)
-//                    
-//                    Spacer()
-//                    
-//                    DatePicker(
-//                        "",
-//                        selection: $startAlert,
-//                        displayedComponents: [.date]
-//                    )
-//                    .tint(.darkSlateGrey)
-//                    .colorScheme(.dark)
-//                    .colorMultiply(.ivoryMist)
-//                }
-//                .padding(.vertical, 5)
-//                .padding(.leading, 60)
-//                .padding(.trailing, 30)
-//                .padding(.top, -20)
                 
                 HStack {
                     // Days of propagation for alerts
@@ -402,10 +354,20 @@ struct Alert: View {
                 .glassEffect(.clear)
                 .padding(.top, 15)
                 .onTapGesture {
-                    withAnimation(.spring(duration: 0.8)) {
-                        alertSaved = true
+                    Task {
+                        activeWindow = days2sec(days: daysAlert)
+                        do {
+                            try await alertModel.fetchAOS_alerts(searchItem: alertSat, start: startAlert, activeWindow: activeWindow, gsLat: lat, gsLon: lon, gsAlt: alt, gsMask: expectedElevation, onlyVisible: onlyVisible, expectedQuality: expectedQuality, desiredAlertTime: desiredAlertTime)
+                            withAnimation(.spring(duration: 0.8)) {
+                                alertSaved = true
+                            }
+                        } catch {
+                            print(error.localizedDescription)
+                        }
                     }
+                    
                 }
+            
                 
                 if (alertSaved) {
                     RoundedRectangle(cornerRadius: 15)
@@ -420,7 +382,7 @@ struct Alert: View {
                                 }
                                 .foregroundStyle(Color.forestGreen)
     
-                                Text("You'll receive your next alert on DDD, X MMM at HH:MM")
+                                Text("\(alertTimeformatter.string(from: alertModel.aosDate.first!))")
                                     .font(Font.custom("", size: 15))
                                     .multilineTextAlignment(.leading)
                             }
@@ -440,8 +402,4 @@ struct Alert: View {
         }
         
     }
-}
-
-#Preview {
-    Alert()
 }

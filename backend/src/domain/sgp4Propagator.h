@@ -18,6 +18,7 @@ struct GroundTrack {
     double lat;
     double lon;
     double alt;
+    std::string classification;
 };
 
 std::vector<GroundTrack> propagate (Tle tle, TimeUTC start, TimeUTC end, double step);

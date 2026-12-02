@@ -49,10 +49,13 @@ int main() {
 
     svr.Post("/groundtrack/name", [](const httplib::Request& req, httplib::Response& res) {
         auto body = nlohmann::json::parse(req.body);
-       
+        std::cout << "entered the endpoint and fetched the body \n";
+        
         // Input type: Satellite Name (already parsed with spaces removed)
         std::string satName = body["name"].get<std::string>();
+        std::cout << "sat name: " << satName << "\n";
         Tle tle = fetchTLE("name", satName);
+        std::cout << "after tle fetch: " << tle.name << "\n";
 
         // Get other inputs from frontend
         std::string startString = body["startTime"].get<std::string>();
@@ -160,6 +163,83 @@ int main() {
     
     });
 
+    svr.Post("/alerts", [](const httplib::Request& req, httplib::Response& res) {
+        std::cout << "got the message\n";
+
+        auto body = nlohmann::json::parse(req.body);
+
+        Tle tle;
+
+        // Parsing the body into TLE variable
+        std::string inputType = body.at("input");
+        std::string searchItem = body.at("item");
+
+        if (inputType == "NORAD") {
+            tle = fetchTLE("norad", searchItem);
+        } else {
+            tle = fetchTLE("name", searchItem);
+        }
+
+        tle.name = "ISS (ZARYA)";
+        tle.line1 = "1 25544U 98067A   26277.53034529  .00003768  00000-0  77215-4 0  9995";
+        tle.line2 = "2 25544  51.6316 118.9662 0006881 221.7555 138.2909 15.48731752588700";
+
+        // Parsing time and location
+        std::string startString = body.at("start");
+        std::string endString = body.at("end");
+        std::string gsLat = body.at("lat");
+        std::string gsLon = body.at("lon");
+        std::string gsAlt = body.at("alt");
+        int gsMask = body.at("mask");
+        bool isVisible = body["visible"].get<bool>();
+        std::string thresholdQOS = body["expQuality"].get<std::string>();
+        TimeUTC start = string2time(startString); // [UTC]
+        TimeUTC end = string2time(endString); // [UTC]
+
+        // Running the pass prediction algorithm considering albitrary step of 5.0s
+        std::vector<PassPrediction> passes = passTimes(tle, start, end, std::stod(gsLat), std::stod(gsLon), std::stod(gsAlt), double(gsMask), 5.0);
+
+        // Fetching AOS times out of it
+        std::string aos;
+        nlohmann::json result;
+
+        int lowerLimit;
+        if (thresholdQOS == "POOR") {lowerLimit = 0; } 
+        else if (thresholdQOS == "FAIR") {lowerLimit = 25; } 
+        else if (thresholdQOS == "GOOD") {lowerLimit = 50; } 
+        else {lowerLimit = 75; } 
+
+        for (int i = 0; i < passes.size(); i++) {
+            PassPrediction singlePass = passes[i];
+            // singlePass.qos: string
+            // singlePass.passIsVisible: bool
+            // singlePass.aos: timeUTC
+            int QOS;
+            if (singlePass.qos == "POOR") {QOS = 0; } 
+            else if (singlePass.qos == "FAIR") {QOS = 25; } 
+            else if (singlePass.qos == "GOOD") {QOS = 50; } 
+            else {QOS = 75; } 
+
+            if (singlePass.passIsVisible == isVisible && QOS >= lowerLimit) {
+                int id = singlePass.id; 
+                result[id]["id"] = id;
+                aos = time2string(singlePass.AOS); // string
+                aos.substr(0, aos.length() - 7);
+                result[id]["aos"] = aos; // string
+                result[id]["quality"] = singlePass.qos; // string
+                result[id]["visible"] = singlePass.passIsVisible; // bool
+            }
+        }
+        
+        // Expected results:
+        // id: int
+        // aos: string
+        // qos: string
+        // visible: bool
+        res.set_content(result.dump(), "application/json");
+    
+    });
+
     std::cout << "Server listening on port 8080" << std::endl;
-    svr.listen("0.0.0.0", 8080);
+    svr.listen("127.0.0.1", 8080);
 }
