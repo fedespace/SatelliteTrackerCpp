@@ -53,7 +53,7 @@ struct AlertsService {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(req)
         let (data, _) = try await URLSession.shared.data(for:request)
-        //print(String(data: data, encoding: .utf8) ?? "no data")
+        print(String(data: data, encoding: .utf8) ?? "no data")
         return try JSONDecoder().decode([AlertResponse].self, from: data)
     }
 }

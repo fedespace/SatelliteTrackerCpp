@@ -10,6 +10,7 @@
 		1823A8442FFE9F4C00EB5230 /* SavedSatellites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1823A8432FFE9F4700EB5230 /* SavedSatellites.swift */; };
 		1823A8462FFEA00800EB5230 /* UserDefaultFavouritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1823A8452FFE9FFD00EB5230 /* UserDefaultFavouritesStore.swift */; };
 		1823A8482FFEA18800EB5230 /* FavouritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1823A8472FFEA17100EB5230 /* FavouritesStore.swift */; };
+		1842DD3C30C05E8A002F8CC6 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1842DD3B30C05E87002F8CC6 /* NotificationService.swift */; };
 		185C690B2FEDAC8E00BA3868 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 185C68FD2FEDAC8E00BA3868 /* Assets.xcassets */; };
 		185C691D2FEDAC8E00BA3868 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185C68FE2FEDAC8E00BA3868 /* ContentView.swift */; };
 		185C691E2FEDAC8E00BA3868 /* SatelliteTrackerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185C69002FEDAC8E00BA3868 /* SatelliteTrackerApp.swift */; };
@@ -39,6 +40,9 @@
 		185C69542FEDACAD00BA3868 /* InputPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185C691F2FEDACAD00BA3868 /* InputPicker.swift */; };
 		185C69552FEDACAD00BA3868 /* TabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185C69202FEDACAD00BA3868 /* TabBar.swift */; };
 		185C69562FEDACAD00BA3868 /* ColorsCodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185C69222FEDACAD00BA3868 /* ColorsCodes.swift */; };
+		186F216330C062D300331718 /* AlertsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186F216130C062D300331718 /* AlertsService.swift */; };
+		186F216430C062D300331718 /* AlertsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186F216030C062D300331718 /* AlertsModel.swift */; };
+		186F216530C062D300331718 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186F216230C062D300331718 /* LocationService.swift */; };
 		18A06CEC301F4648008F0A56 /* PassService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A06CEB301F4643008F0A56 /* PassService.swift */; };
 		18A06CEE301F7EBB008F0A56 /* PassViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A06CED301F7EB2008F0A56 /* PassViewModel.swift */; };
 /* End PBXBuildFile section */
@@ -48,6 +52,7 @@
 		1823A8432FFE9F4700EB5230 /* SavedSatellites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedSatellites.swift; sourceTree = "<group>"; };
 		1823A8452FFE9FFD00EB5230 /* UserDefaultFavouritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultFavouritesStore.swift; sourceTree = "<group>"; };
 		1823A8472FFEA17100EB5230 /* FavouritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouritesStore.swift; sourceTree = "<group>"; };
+		1842DD3B30C05E87002F8CC6 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		185C68FD2FEDAC8E00BA3868 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		185C68FE2FEDAC8E00BA3868 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		185C69002FEDAC8E00BA3868 /* SatelliteTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SatelliteTrackerApp.swift; sourceTree = "<group>"; };
@@ -77,6 +82,9 @@
 		185C69392FEDACAD00BA3868 /* Homepage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Homepage.swift; sourceTree = "<group>"; };
 		185C693A2FEDACAD00BA3868 /* Map3d.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Map3d.swift; sourceTree = "<group>"; };
 		185C693B2FEDACAD00BA3868 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		186F216030C062D300331718 /* AlertsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsModel.swift; sourceTree = "<group>"; };
+		186F216130C062D300331718 /* AlertsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsService.swift; sourceTree = "<group>"; };
+		186F216230C062D300331718 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
 		18A06CEB301F4643008F0A56 /* PassService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassService.swift; sourceTree = "<group>"; };
 		18A06CED301F7EB2008F0A56 /* PassViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -145,6 +153,7 @@
 		185C69362FEDACAD00BA3868 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				1842DD3B30C05E87002F8CC6 /* NotificationService.swift */,
 				185C692F2FEDACAD00BA3868 /* GroundTrackService.swift */,
 				18A06CEB301F4643008F0A56 /* PassService.swift */,
 				185C69302FEDACAD00BA3868 /* GroundTrackViewModel.swift */,
@@ -157,6 +166,9 @@
 				185C69332FEDACAD00BA3868 /* SatelliteDetailsViewModel.swift */,
 				185C69342FEDACAD00BA3868 /* SatelliteElementsService.swift */,
 				185C69352FEDACAD00BA3868 /* SatelliteElementsViewModel.swift */,
+				186F216030C062D300331718 /* AlertsModel.swift */,
+				186F216130C062D300331718 /* AlertsService.swift */,
+				186F216230C062D300331718 /* LocationService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -259,11 +271,15 @@
 				185C69472FEDACAD00BA3868 /* FontTypes.swift in Sources */,
 				185C69482FEDACAD00BA3868 /* GS.swift in Sources */,
 				1823A8482FFEA18800EB5230 /* FavouritesStore.swift in Sources */,
+				1842DD3C30C05E8A002F8CC6 /* NotificationService.swift in Sources */,
 				185C69492FEDACAD00BA3868 /* SatelliteDetailsService.swift in Sources */,
 				18A06CEE301F7EBB008F0A56 /* PassViewModel.swift in Sources */,
 				185C694A2FEDACAD00BA3868 /* GroundTrackViewModel.swift in Sources */,
 				185C694B2FEDACAD00BA3868 /* GroundTrackService.swift in Sources */,
 				185C694C2FEDACAD00BA3868 /* SatelliteElementsService.swift in Sources */,
+				186F216330C062D300331718 /* AlertsService.swift in Sources */,
+				186F216430C062D300331718 /* AlertsModel.swift in Sources */,
+				186F216530C062D300331718 /* LocationService.swift in Sources */,
 				185C694D2FEDACAD00BA3868 /* SatelliteElementsViewModel.swift in Sources */,
 				185C694E2FEDACAD00BA3868 /* SatelliteDetailsViewModel.swift in Sources */,
 				185C694F2FEDACAD00BA3868 /* Homepage.swift in Sources */,

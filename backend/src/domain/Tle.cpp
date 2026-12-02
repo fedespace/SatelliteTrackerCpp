@@ -164,8 +164,6 @@ Tle fetchTLE(std::string inputType, std::string input) {
         urlName = "/NORAD/elements/gp.php?CATNR=" + input + "&FORMAT=tle";
     }
 
-    std::cout << "url string: " << urlName << "\n";
-
     // Fetch TLE from Celestrak client
     httplib::Client cli("https://celestrak.org");
     auto cliRes = cli.Get(urlName);

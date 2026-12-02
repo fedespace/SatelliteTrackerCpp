@@ -52,6 +52,7 @@ struct Alert: View {
     @State private var alt: String = ""
     @State private var location: Loc = .custom
     @State private var locationService = LocationService()
+    @State private var notificationService = NotificationService()
     @FocusState private var alertFocus: Bool
     @State private var offsetCoord: CGFloat = CGFloat()
     @State private var startAlert = Date()
@@ -75,6 +76,13 @@ struct Alert: View {
         f.timeZone = .current
         return f
     }
+    var AOS_id: DateFormatter {
+        let f = DateFormatter()
+        f.dateFormat = "DDMMYYYYhhmmss"
+        f.timeZone = .current
+        return f
+    }
+    
     
     
     var body: some View {
@@ -361,6 +369,9 @@ struct Alert: View {
                             withAnimation(.spring(duration: 0.8)) {
                                 alertSaved = true
                             }
+                            var idString = "\(AOS_id.string(from: alertModel.aosDate.first ?? Date.now))\(alertSat)"
+                            await notificationService.requestPermission();
+                            await notificationService.schedule(id: idString, satName: alertSat, aos: Date().addingTimeInterval(70), leadTime: 60)
                         } catch {
                             print(error.localizedDescription)
                         }

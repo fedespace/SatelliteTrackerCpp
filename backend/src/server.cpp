@@ -49,13 +49,10 @@ int main() {
 
     svr.Post("/groundtrack/name", [](const httplib::Request& req, httplib::Response& res) {
         auto body = nlohmann::json::parse(req.body);
-        std::cout << "entered the endpoint and fetched the body \n";
         
         // Input type: Satellite Name (already parsed with spaces removed)
         std::string satName = body["name"].get<std::string>();
-        std::cout << "sat name: " << satName << "\n";
         Tle tle = fetchTLE("name", satName);
-        std::cout << "after tle fetch: " << tle.name << "\n";
 
         // Get other inputs from frontend
         std::string startString = body["startTime"].get<std::string>();
@@ -164,7 +161,6 @@ int main() {
     });
 
     svr.Post("/alerts", [](const httplib::Request& req, httplib::Response& res) {
-        std::cout << "got the message\n";
 
         auto body = nlohmann::json::parse(req.body);
 
@@ -179,10 +175,6 @@ int main() {
         } else {
             tle = fetchTLE("name", searchItem);
         }
-
-        tle.name = "ISS (ZARYA)";
-        tle.line1 = "1 25544U 98067A   26277.53034529  .00003768  00000-0  77215-4 0  9995";
-        tle.line2 = "2 25544  51.6316 118.9662 0006881 221.7555 138.2909 15.48731752588700";
 
         // Parsing time and location
         std::string startString = body.at("start");
@@ -220,14 +212,29 @@ int main() {
             else if (singlePass.qos == "GOOD") {QOS = 50; } 
             else {QOS = 75; } 
 
-            if (singlePass.passIsVisible == isVisible && QOS >= lowerLimit) {
+            // isVisible request is either 0 or 1 (non-visible acceptable, visible required)
+            std::cout << "isVisible request: " << isVisible << ", pass is visible? " << singlePass.passIsVisible << "\n";
+            std::cout << "minQOS request: " << thresholdQOS << ", QOS of the pass? " << singlePass.qos << "\n";
+            if (isVisible == 0 && QOS >= lowerLimit) {
                 int id = singlePass.id; 
                 result[id]["id"] = id;
                 aos = time2string(singlePass.AOS); // string
                 aos.substr(0, aos.length() - 7);
+                std::cout << aos << "\n";
                 result[id]["aos"] = aos; // string
                 result[id]["quality"] = singlePass.qos; // string
                 result[id]["visible"] = singlePass.passIsVisible; // bool
+            } else if (isVisible == 1 && QOS >= lowerLimit) {
+                if (singlePass.passIsVisible) {
+                    int id = singlePass.id; 
+                    result[id]["id"] = id;
+                    aos = time2string(singlePass.AOS); // string
+                    aos.substr(0, aos.length() - 7);
+                    std::cout << aos << "\n";
+                    result[id]["aos"] = aos; // string
+                    result[id]["quality"] = singlePass.qos; // string
+                    result[id]["visible"] = singlePass.passIsVisible; // bool
+                }
             }
         }
         
