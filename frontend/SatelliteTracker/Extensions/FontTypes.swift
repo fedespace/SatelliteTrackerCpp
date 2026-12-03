@@ -48,6 +48,7 @@ extension Font {
     // GS
     static let gsTitle = Font.custom("Eunomia-Regular", size: 32)
     static let gsWindow = Font.custom("Electrolize", size: 15)
+    static let goToHomepage = Font.custom("Electrolize", size: 18)
     static let coord = Font.custom("Electrolize", size: 16)
     static let pass = Font.custom("Electrolize", size: 20)
     static let fetchPass = Font.custom("Electrolize", size: 15)
@@ -60,5 +61,7 @@ extension Font {
     static let locationToggle = Font.custom("Electrolize", size: 17)
     static let notifyMeWhen = Font.custom("Eunomia-Regular", size: 30)
     static let generateAlert = Font.custom("Eunomia-Regular", size: 25)
+    static let savedAlertBold = Font.custom("Rajdhani-Bold", size: 17)
+    static let savedAlert = Font.custom("Rajdhani-Regular", size: 17)
 }
 

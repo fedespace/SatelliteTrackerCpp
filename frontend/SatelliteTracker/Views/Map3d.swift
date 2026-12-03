@@ -68,12 +68,20 @@ struct Map3d: View {
                             .foregroundStyle(Color.ivoryMist)
                             .frame(width: 30, height: 30)
                         
-                        //Text("gtViewModel.satName")
-                        Text($gtViewModel.satName.wrappedValue)
-                            .font(.gsTitle)
-                            .kerning(8)
-                            .scaleEffect(y: 0.9)
-                            .foregroundStyle(Color.ivoryMist)
+                        if $gtViewModel.satName.wrappedValue != "" {
+                            Text($gtViewModel.satName.wrappedValue)
+                                .font(.gsTitle)
+                                .kerning(8)
+                                .scaleEffect(y: 0.9)
+                                .foregroundStyle(Color.ivoryMist)
+                        } else {
+                            Text("NO SATELLITE SELECTED")
+                                .font(.gsTitle)
+                                .kerning(1)
+                                .scaleEffect(y: 0.9)
+                                .foregroundStyle(Color.ivoryMist)
+                        }
+                        
                     }
                     
                     let fromDateString = futurePass.string(from: $startTime.wrappedValue)
@@ -81,45 +89,53 @@ struct Map3d: View {
                     let toDateString = futurePass.string(from: $endTime.wrappedValue)
                     let toTimeString = timeInput.string(from: $endTime.wrappedValue)
                     
-                    Text("\(fromDateString) \(fromTimeString) → \(toDateString) \(toTimeString)")
-                        .font(Font.gsWindow)
-                        .kerning(1)
-                        .foregroundStyle(Color.ivoryMist)
+                    if $gtViewModel.satName.wrappedValue != "" {
+                        Text("\(fromDateString) \(fromTimeString) → \(toDateString) \(toTimeString)")
+                            .font(Font.gsWindow)
+                            .kerning(1)
+                            .foregroundStyle(Color.ivoryMist)
+                    } else {
+                        Text("Please return to the homepage")
+                            .font(Font.gsWindow)
+                            .kerning(1)
+                            .foregroundStyle(Color.ivoryMist)
+                    }
                 }
                 .padding(.top, 10)
                 
-                
-                HStack {
-                    // Type of orbit
-                    RoundedRectangle(cornerRadius: 30)
-                        .frame(width: 55, height: 28)
-                        .glassEffect(.regular)
-                        .overlay (
-                            Text("\(orbitType)")
-                                .font(.coord)
-                                .foregroundStyle(Color.ivoryMist)
-                        )
-                    
-                    // Altitude
-                    RoundedRectangle(cornerRadius: 30)
-                        .frame(width: 170, height: 28)
-                        .overlay (
-                            Text("\(altitude) km of altitude")
-                                .font(.coord)
-                                .foregroundStyle(Color.ivoryMist)
-                        )
-                        .glassEffect(.regular)
-                    
-                    // Ave velocity
-                    RoundedRectangle(cornerRadius: 30)
-                        .frame(width: 110, height: 28)
-                        .glassEffect(.regular)
-                        .overlay (
-                            Text("\(meanSpeed) km/s")
-                                .font(.coord)
-                                .foregroundStyle(Color.ivoryMist)
-                        )
-                    
+                if $gtViewModel.satName.wrappedValue != "" {
+                    HStack {
+                        // Type of orbit
+                        RoundedRectangle(cornerRadius: 30)
+                            .frame(width: 55, height: 28)
+                            .glassEffect(.regular)
+                            .overlay (
+                                Text("\(orbitType)")
+                                    .font(.coord)
+                                    .foregroundStyle(Color.ivoryMist)
+                            )
+                        
+                        // Altitude
+                        RoundedRectangle(cornerRadius: 30)
+                            .frame(width: 170, height: 28)
+                            .overlay (
+                                Text("\(altitude) km of altitude")
+                                    .font(.coord)
+                                    .foregroundStyle(Color.ivoryMist)
+                            )
+                            .glassEffect(.regular)
+                        
+                        // Ave velocity
+                        RoundedRectangle(cornerRadius: 30)
+                            .frame(width: 110, height: 28)
+                            .glassEffect(.regular)
+                            .overlay (
+                                Text("\(meanSpeed) km/s")
+                                    .font(.coord)
+                                    .foregroundStyle(Color.ivoryMist)
+                            )
+                        
+                    }
                 }
                 
                 
@@ -141,18 +157,20 @@ struct Map3d: View {
                     sphereEntity.name = "earth"
                     content.add(sphereEntity)
                     
-                    for i in 0..<(coord3dmap.count - 1) {
-                        let p1 = coord3dmap[i]
-                        let p2 = coord3dmap[i+1]
-                        
-                        let mesh = MeshResource.generateCylinder(height: 1, radius: 0.005)
-                        let entity = ModelEntity(mesh: mesh, materials: [SimpleMaterial(color: .red, isMetallic: false)])
-                        
-                        entity.scale.y = length(p2 - p1)
-                        entity.position = (p1 + p2) / 2
-                        entity.orientation = simd_quatf(from: SIMD3<Float>(0,1,0), to: normalize(p2 - p1))
-                        
-                        sphereEntity.addChild(entity)
+                    if $gtViewModel.satName.wrappedValue != "" {
+                        for i in 0..<(coord3dmap.count - 1) {
+                            let p1 = coord3dmap[i]
+                            let p2 = coord3dmap[i+1]
+                            
+                            let mesh = MeshResource.generateCylinder(height: 1, radius: 0.005)
+                            let entity = ModelEntity(mesh: mesh, materials: [SimpleMaterial(color: .red, isMetallic: false)])
+                            
+                            entity.scale.y = length(p2 - p1)
+                            entity.position = (p1 + p2) / 2
+                            entity.orientation = simd_quatf(from: SIMD3<Float>(0,1,0), to: normalize(p2 - p1))
+                            
+                            sphereEntity.addChild(entity)
+                        }
                     }
                     
                 } update: { content in
@@ -183,74 +201,82 @@ struct Map3d: View {
                         .font(.gsTitle)
                         .foregroundStyle(Color.prussianBlue)
                     
-                    HStack (spacing: 60) {
-                        VStack (alignment: .leading, spacing: 10) {
-                            VStack (alignment: .leading) {
-                                Text("Inclination".uppercased())
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
+                    if $gtViewModel.satName.wrappedValue != "" {
+                        HStack (spacing: 60) {
+                            VStack (alignment: .leading, spacing: 10) {
+                                VStack (alignment: .leading) {
+                                    Text("Inclination".uppercased())
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                    
+                                    Text("\(incl.formatted(.number.precision(.fractionLength(2))))".prefix(5))
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                }
                                 
-                                Text("\(incl.formatted(.number.precision(.fractionLength(2))))".prefix(5))
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
+                                VStack (alignment: .leading) {
+                                    Text("Apogee".uppercased())
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                    
+                                    Text("\(apo) km")
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                }
+                                
+                                VStack (alignment: .leading) {
+                                    Text("Eccentricity".uppercased())
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                    
+                                    Text("\(ecc.formatted(.number.precision(.fractionLength(4))))")
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                }
                             }
                             
-                            VStack (alignment: .leading) {
-                                Text("Apogee".uppercased())
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
+                            VStack (alignment: .leading, spacing: 10) {
+                                VStack (alignment: .leading) {
+                                    Text("Period".uppercased())
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                    
+                                    Text("\(period.formatted(.number.precision(.fractionLength(2)))) min")
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                }
                                 
-                                Text("\(apo) km")
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
-                            }
-                            
-                            VStack (alignment: .leading) {
-                                Text("Eccentricity".uppercased())
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
+                                VStack (alignment: .leading) {
+                                    Text("Perigee".uppercased())
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                    
+                                    Text("\(peri) km")
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                }
                                 
-                                Text("\(ecc.formatted(.number.precision(.fractionLength(4))))")
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
+                                VStack (alignment: .leading) {
+                                    Text("Revs/day".uppercased())
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                    
+                                    Text("\(revsDay.formatted(.number.precision(.fractionLength(2))))")
+                                        .font(.coord)
+                                        .foregroundStyle(Color.prussianBlue)
+                                }
                             }
                         }
-                        
-                        VStack (alignment: .leading, spacing: 10) {
-                            VStack (alignment: .leading) {
-                                Text("Period".uppercased())
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
-                                
-                                Text("\(period.formatted(.number.precision(.fractionLength(2)))) min")
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
-                            }
-                            
-                            VStack (alignment: .leading) {
-                                Text("Perigee".uppercased())
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
-                                
-                                Text("\(peri) km")
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
-                            }
-                            
-                            VStack (alignment: .leading) {
-                                Text("Revs/day".uppercased())
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
-                                
-                                Text("\(revsDay.formatted(.number.precision(.fractionLength(2))))")
-                                    .font(.coord)
-                                    .foregroundStyle(Color.prussianBlue)
-                            }
-                        }
+                    } else {
+                        Text("No satellite has been selected")
+                            .font(.coord)
+                            .foregroundStyle(Color.prussianBlue)
                     }
                 }
                 .padding(.horizontal, 25)
                 .padding(.vertical, 15)
+                .frame(width: 300)
+                .frame(minHeight: 70)
                 .glassEffect(.regular.tint(.prussianBlue.opacity(0.1)), in: .rect(cornerRadius: 20))
                 .onChange(of: norad, { oldValue, newValue in
                     Task {

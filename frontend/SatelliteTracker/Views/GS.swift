@@ -19,7 +19,6 @@ struct GS: View {
     @State var gsLon: String = ""
     @State var gsAlt: String = ""
     @State var gsMask: String = ""
-    //@State var passModel = PassViewModel()
     @State var passModel: PassViewModel
     @State var maxElevation: String = ""
     @State var duration: String = ""
@@ -88,6 +87,13 @@ struct GS: View {
     @State private var showErrorValues = false
     @State private var valueErrorMessage = ""
     @State private var expandedPass: Int?
+    var isInputAvailable: Bool {
+        if gtViewModel.satName != "" {
+            return true
+        } else {
+            return false
+        }
+    }
 
     
     
@@ -127,13 +133,19 @@ struct GS: View {
                             .resizable()
                             .foregroundStyle(Color.ivoryMist)
                             .frame(width: 30, height: 30)
-                        
-                        //Text("gtViewModel.satName")
-                        Text($gtViewModel.satName.wrappedValue)
-                            .font(.gsTitle)
-                            .kerning(8)
-                            .scaleEffect(y: 0.9)
-                            .foregroundStyle(Color.ivoryMist)
+                        if isInputAvailable {
+                            Text($gtViewModel.satName.wrappedValue)
+                                .font(.gsTitle)
+                                .kerning(8)
+                                .scaleEffect(y: 0.9)
+                                .foregroundStyle(Color.ivoryMist)
+                        } else {
+                            Text("No satellite selected")
+                                .font(.gsTitle)
+                                .kerning(1)
+                                .scaleEffect(y: 0.9)
+                                .foregroundStyle(Color.ivoryMist)
+                        }
                     }
                     
                     let fromDateString = futurePass.string(from: $startTime.wrappedValue)
@@ -141,10 +153,12 @@ struct GS: View {
                     let toDateString = futurePass.string(from: $endTime.wrappedValue)
                     let toTimeString = timeInput.string(from: $endTime.wrappedValue)
                     
-                    Text("\(fromDateString) \(fromTimeString) → \(toDateString) \(toTimeString)")
-                        .font(Font.gsWindow)
-                        .kerning(1)
-                        .foregroundStyle(Color.ivoryMist)
+                    if isInputAvailable {
+                        Text("\(fromDateString) \(fromTimeString) → \(toDateString) \(toTimeString)")
+                            .font(Font.gsWindow)
+                            .kerning(1)
+                            .foregroundStyle(Color.ivoryMist)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.bottom, 20)
@@ -281,42 +295,49 @@ struct GS: View {
                         var fetchColor = Color.darkSlateGrey.opacity(0.75)
                         RoundedRectangle(cornerRadius: 10)
                             .fill(fetchColor)
-                            .overlay(
+                            .overlay {
                                 Image(systemName: "arrow.forward")
                                     .foregroundStyle(Color.ivoryMist)
                                     .scaleEffect(x: 0.8, y: 0.9)
                                     .padding(.vertical, 10)
                                     .padding(.horizontal, 10)
                                     .onTapGesture {
-                                        if (isValid && gsLat != "" && gsLon != "") {
-                                            //passes = []
-                                            fetchColor = Color.darkSlateGrey.opacity(0.75)
-                                            valueErrorMessage = ""
-                                            showPasses = true
-                                            Task {
-                                                await passModel.fetchPasses(name: gtViewModel.satName, line1: gtViewModel.tleLine1, line2: gtViewModel.tleLine2, startTime: startTime, endTime: endTime, gsLat: gsLat, gsLon: gsLon, gsAlt: gsAlt, gsMask: gsMask, inputType: inputType, searchItem: searchItem!)
-                                            }
-                                            if (passModel.passes.first == nil) {
-                                                Text("No passes in the selected time window.")
+                                        if isInputAvailable {
+                                            if (isValid && gsLat != "" && gsLon != "") {
+                                                fetchColor = Color.darkSlateGrey.opacity(0.75)
+                                                valueErrorMessage = ""
+                                                showPasses = true
+                                                Task {
+                                                    await passModel.fetchPasses(name: gtViewModel.satName, line1: gtViewModel.tleLine1, line2: gtViewModel.tleLine2, startTime: startTime, endTime: endTime, gsLat: gsLat, gsLon: gsLon, gsAlt: gsAlt, gsMask: gsMask, inputType: inputType, searchItem: searchItem!)
+                                                }
+                                                if (passModel.passes.first == nil) {
+                                                    Text("No passes in the selected time window.")
+                                                }
+                                            } else {
+                                                showPasses = false
+                                                showErrorValues = true
+                                                isLatValid = (gsLat == "") ? false : isLatValid
+                                                isLonValid = (gsLon == "") ? false : isLonValid
+                                                isAltValid = (gsAlt == "") ? false : isAltValid
+                                                isMaskValid = (gsMask == "") ? false : isMaskValid
+                                                valueErrorMessage = (gsLat == "" || gsLon == "") ? "Missing input" : valueErrorMessage
+                                                fetchColor = Color.gray.opacity(0.4)
                                             }
                                         } else {
                                             showPasses = false
-                                            showErrorValues = true
-                                            isLatValid = (gsLat == "") ? false : isLatValid
-                                            isLonValid = (gsLon == "") ? false : isLonValid
-                                            isAltValid = (gsAlt == "") ? false : isAltValid
-                                            isMaskValid = (gsMask == "") ? false : isMaskValid
-                                            valueErrorMessage = (gsLat == "" || gsLon == "") ? "Missing input" : valueErrorMessage
-                                            fetchColor = Color.gray.opacity(0.4)
                                         }
                                         
                                     }
-                            )
+                            }
                             .frame(width: 35, height: 90)
                             .padding(.top, 15)
+                        
+                        
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.trailing, 15)
+                    
+                    
                     
                     
                 }
@@ -328,14 +349,24 @@ struct GS: View {
                 .padding(.bottom, 20)
                 .padding(.horizontal, 30)
                 
+                if !isInputAvailable {
+                    Text("Please return to Homepage in order to select your satellite")
+                        .font(Font.goToHomepage)
+                        .kerning(1)
+                        .foregroundStyle(Color.ivoryMist)
+                        .padding(.horizontal, 60)
+                        .multilineTextAlignment(.center)
+                }
+                
                 if showErrorValues {
                     Text(valueErrorMessage)
                 }
                 
                 
                 
+                
                 // Passes container
-                if true { //showPasses {
+                if showPasses {
                      
                     // Pass containers
                     if (passModel.passes.first != nil) {

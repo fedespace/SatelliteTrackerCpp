@@ -45,6 +45,8 @@ class AlertsModel {
                     let utcDate = f1.date(from: utcString)!
                     localString.append(utcDate_to_localString.string(from: utcDate))
                     aosDate.append(localDate.date(from: utcDate_to_localString.string(from: utcDate)) ?? Date())
+                    print(localString)
+                    print(aosDate)
                 }
             }
         } catch {

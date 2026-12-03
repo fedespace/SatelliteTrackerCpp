@@ -166,6 +166,8 @@ int main() {
 
         Tle tle;
 
+        std::cout << "body" << std::endl;
+        
         // Parsing the body into TLE variable
         std::string inputType = body.at("input");
         std::string searchItem = body.at("item");
@@ -191,6 +193,8 @@ int main() {
         // Running the pass prediction algorithm considering albitrary step of 5.0s
         std::vector<PassPrediction> passes = passTimes(tle, start, end, std::stod(gsLat), std::stod(gsLon), std::stod(gsAlt), double(gsMask), 5.0);
 
+        std::cout << gsAlt << std::endl;
+
         // Fetching AOS times out of it
         std::string aos;
         nlohmann::json result;
@@ -201,7 +205,10 @@ int main() {
         else if (thresholdQOS == "GOOD") {lowerLimit = 50; } 
         else {lowerLimit = 75; } 
 
+        int passID = 0;
         for (int i = 0; i < passes.size(); i++) {
+            std::cout << "pass number: " << i << std::endl;
+
             PassPrediction singlePass = passes[i];
             // singlePass.qos: string
             // singlePass.passIsVisible: bool
@@ -215,34 +222,40 @@ int main() {
             // isVisible request is either 0 or 1 (non-visible acceptable, visible required)
             std::cout << "isVisible request: " << isVisible << ", pass is visible? " << singlePass.passIsVisible << "\n";
             std::cout << "minQOS request: " << thresholdQOS << ", QOS of the pass? " << singlePass.qos << "\n";
-            if (isVisible == 0 && QOS >= lowerLimit) {
-                int id = singlePass.id; 
-                result[id]["id"] = id;
-                aos = time2string(singlePass.AOS); // string
-                aos.substr(0, aos.length() - 7);
-                std::cout << aos << "\n";
-                result[id]["aos"] = aos; // string
-                result[id]["quality"] = singlePass.qos; // string
-                result[id]["visible"] = singlePass.passIsVisible; // bool
-            } else if (isVisible == 1 && QOS >= lowerLimit) {
-                if (singlePass.passIsVisible) {
-                    int id = singlePass.id; 
-                    result[id]["id"] = id;
+            if (isVisible == 0) {
+                if (QOS >= lowerLimit) {
+                    result[passID]["id"] = passID;
                     aos = time2string(singlePass.AOS); // string
                     aos.substr(0, aos.length() - 7);
                     std::cout << aos << "\n";
-                    result[id]["aos"] = aos; // string
-                    result[id]["quality"] = singlePass.qos; // string
-                    result[id]["visible"] = singlePass.passIsVisible; // bool
+                    result[passID]["aos"] = aos; // string
+                    result[passID]["quality"] = singlePass.qos; // string
+                    result[passID]["visible"] = singlePass.passIsVisible; // bool
+                    passID++;
+                    std::cout << "Pass registered.\n"; 
+                } else {
+                    std::cout << "Pass NOT registered.\n";
+                }
+            } else {
+                if (singlePass.passIsVisible == 1 && QOS >= lowerLimit) {
+                    if (QOS >= lowerLimit) {
+                    result[passID]["id"] = passID;
+                    aos = time2string(singlePass.AOS); // string
+                    aos.substr(0, aos.length() - 7);
+                    std::cout << aos << "\n";
+                    result[passID]["aos"] = aos; // string
+                    result[passID]["quality"] = singlePass.qos; // string
+                    result[passID]["visible"] = singlePass.passIsVisible; // bool
+                    std::cout << "Pass registered.\n"; 
+                    passID++;
+                    } else {
+                        std::cout << "Pass NOT registered.\n";
+                    } 
                 }
             }
         }
         
-        // Expected results:
-        // id: int
-        // aos: string
-        // qos: string
-        // visible: bool
+
         res.set_content(result.dump(), "application/json");
     
     });

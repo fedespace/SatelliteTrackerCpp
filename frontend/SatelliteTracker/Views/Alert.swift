@@ -52,7 +52,7 @@ struct Alert: View {
     @State private var alt: String = ""
     @State private var location: Loc = .custom
     @State private var locationService = LocationService()
-    @State private var notificationService = NotificationService()
+    @EnvironmentObject var notificationService: NotificationService
     @FocusState private var alertFocus: Bool
     @State private var offsetCoord: CGFloat = CGFloat()
     @State private var startAlert = Date()
@@ -82,6 +82,7 @@ struct Alert: View {
         f.timeZone = .current
         return f
     }
+    @State private var showActive: Bool = false
     
     
     
@@ -93,20 +94,118 @@ struct Alert: View {
             
             ScrollView {
                 
-                VStack (alignment: .leading, spacing: -8){
-                    Text("Alerts")
-                        .foregroundStyle(Color.ivoryMist)
-                        .font(.mainTitleFont)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .center) {
+                    VStack (alignment: .leading, spacing: -8){
+                        Text("Alerts")
+                            .foregroundStyle(Color.ivoryMist)
+                            .font(.mainTitleFont)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        
+                        Text("Set up a new pass alert")
+                            .foregroundStyle(Color.ivoryMist)
+                            .font(.subtitleAlerts)
+                            .kerning(1.5)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     
-                    Text("Set up a new pass alert")
-                        .foregroundStyle(Color.ivoryMist)
-                        .font(.subtitleAlerts)
-                        .kerning(1.5)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "alarm.waves.left.and.right")
+                        .foregroundStyle(Color.prussianBlue)
+                        .padding(11)
+                        .glassEffect(.regular.tint(Color.white.opacity(0.6)), in: .circle)
+                        .onTapGesture {
+                            showActive.toggle()
+                            Task {
+                                await notificationService.refresh()
+                            }
+                        }
+                    
                 }
                 .padding(.horizontal, 30)
                 .padding(.bottom, 10)
+                .zIndex(1)
+                .overlay {
+                    if (showActive) {
+                        ScrollView {
+                            VStack {
+                                HStack(alignment: .center) {
+                                    Text("ACTIVE ALARMS")
+                                        .font(Font.generateAlert)
+                                        .kerning(3)
+                                        .foregroundStyle(Color.prussianBlue)
+                                        .padding(.leading, 55)
+                                    Spacer()
+                                    Image(systemName: "alarm")
+                                        .foregroundStyle(Color.ivoryMist)
+                                        .overlay {
+                                            Image(systemName: "xmark")
+                                                .foregroundStyle(Color.burntSienna)
+                                        }
+                                        .padding(5)
+                                        .glassEffect(.regular.tint(Color.prussianBlue.opacity(0.6)), in: .circle)
+                                        .padding(.trailing, 10)
+                                        .onTapGesture {
+                                            UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+                                            Task {
+                                                await notificationService.refresh()
+                                            }
+                                        }
+                                }
+                                .padding(.bottom, 3)
+                                
+                                if notificationService.pending.isEmpty {
+                                    Text("No currently active alerts")
+                                        .font(.subtitleAlerts)
+                                        .kerning(2)
+                                } else {
+                                    ForEach(notificationService.pending, id: \.identifier) { p in
+                                        var s = p.content.userInfo["satellite"]!
+                                        var a = p.content.userInfo["aos"]!
+                                        var l = p.content.userInfo["leadTime"]!
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(Color.paleSky.opacity(0.8))
+                                            .frame(width: 270, height: 60)
+                                            .overlay{
+                                                VStack (alignment: .leading) {
+                                                    HStack {
+                                                        Text("Satellite \(s)")
+                                                            .font(.savedAlertBold)
+                                                        Spacer()
+                                                        Text("AOS \(a)")
+                                                            .font(.savedAlert)
+                                                    }
+                                                    HStack {
+                                                        Text("Lead time: \(l)")
+                                                            .font(.savedAlert)
+                                                        Spacer()
+                                                        Image(systemName: "xmark.circle")
+                                                            .foregroundStyle(Color.burntSienna)
+                                                            .symbolRenderingMode(.hierarchical)
+                                                            .onTapGesture{
+                                                                Task {
+                                                                    await notificationService.removeAlert(id: p.identifier)
+                                                                }
+                                                            }
+                                                            
+                                                    }
+                                                }
+                                                .padding(.horizontal, 10)
+                                                .frame(maxWidth: .infinity)
+                                            }
+                                        
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .padding(.bottom, 6)
+                        }
+                        .frame(width: 300)
+                        .frame(minHeight: 200, maxHeight: 400)
+                        .glassEffect(.regular.tint(.white.opacity(0.7)), in: .rect(cornerRadius: 10))
+                        .offset(x: -35, y: 100)
+                        
+                    }
+                }
                 
                 TextField(
                     "",
@@ -170,6 +269,7 @@ struct Alert: View {
                         .keyboardType(.numberPad)
                         .font(.locationToggle)
                         .multilineTextAlignment(.center)
+                        .foregroundStyle(Color.ivoryMist)
                         .frame(width: 60, height: 25)
                         .glassEffect(.clear, in: .rect(cornerRadius: 20))
                         
@@ -182,6 +282,7 @@ struct Alert: View {
                         .keyboardType(.numberPad)
                         .font(.locationToggle)
                         .multilineTextAlignment(.center)
+                        .foregroundStyle(Color.ivoryMist)
                         .frame(width: 60, height: 25)
                         .glassEffect(.clear, in: .rect(cornerRadius: 20))
                         
@@ -194,6 +295,7 @@ struct Alert: View {
                         .keyboardType(.numberPad)
                         .font(.locationToggle)
                         .multilineTextAlignment(.center)
+                        .foregroundStyle(Color.ivoryMist)
                         .frame(width: 60, height: 25)
                         .glassEffect(.clear, in: .rect(cornerRadius: 20))
                     }
@@ -348,7 +450,7 @@ struct Alert: View {
                         .font(Font.generateAlert)
                         .kerning(5)
                         .foregroundStyle(Color.ivoryMist)
-
+                    
                     if alertSaved {
                         Image(systemName: "checkmark.circle")
                             .scaleEffect(1.3)
@@ -369,16 +471,16 @@ struct Alert: View {
                             withAnimation(.spring(duration: 0.8)) {
                                 alertSaved = true
                             }
-                            var idString = "\(AOS_id.string(from: alertModel.aosDate.first ?? Date.now))\(alertSat)"
-                            await notificationService.requestPermission();
-                            await notificationService.schedule(id: idString, satName: alertSat, aos: Date().addingTimeInterval(70), leadTime: 60)
+                            await notificationService.requestPermission()
+                            var aosArray = [Date.now.addingTimeInterval(70), Date.now.addingTimeInterval(90), Date.now.addingTimeInterval(110)]
+                            await notificationService.schedule(satName: alertSat, aos: aosArray, leadTime: 60)
                         } catch {
                             print(error.localizedDescription)
                         }
                     }
                     
                 }
-            
+                
                 
                 if (alertSaved) {
                     RoundedRectangle(cornerRadius: 15)
@@ -392,25 +494,45 @@ struct Alert: View {
                                     Text("Alert Saved").fontWeight(.bold)
                                 }
                                 .foregroundStyle(Color.forestGreen)
-    
+                                
                                 Text("\(alertTimeformatter.string(from: alertModel.aosDate.first!))")
                                     .font(Font.custom("", size: 15))
                                     .multilineTextAlignment(.leading)
                             }
                             .padding(.horizontal, 5)
                         }
+                        .onAppear {
+                            Task {
+                                try await Task.sleep(for: .seconds(3))
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                    alertSaved = false
+                                }
+                            }
+                        }
                         .transition(.offset(y: -10).combined(with: .opacity))
                         .padding(.horizontal, 30)
                         .padding(.top, 6)
                 }
                 
-                
             }
+            
             .padding(.bottom, 15)
+            
+            
         }
         .onTapGesture {
             alertFocus = false
+            showActive = false
         }
+        .task {
+            while !Task.isCancelled {
+                await notificationService.refresh()
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
+        
+        
+        
         
     }
 }
