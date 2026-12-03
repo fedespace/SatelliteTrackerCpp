@@ -72,7 +72,6 @@ class NotificationService: NSObject, ObservableObject, UNUserNotificationCenterD
             content.userInfo = ["satellite": satName, "aos": bannerAOStime, "leadTime": "\(String(Int(leadTime/60))) min"]
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            //let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false) // [s]
             let id = "\(banner_AOS.string(from: t))\(satName)"
             let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
             do {

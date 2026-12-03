@@ -472,8 +472,7 @@ struct Alert: View {
                                 alertSaved = true
                             }
                             await notificationService.requestPermission()
-                            var aosArray = [Date.now.addingTimeInterval(70), Date.now.addingTimeInterval(90), Date.now.addingTimeInterval(110)]
-                            await notificationService.schedule(satName: alertSat, aos: aosArray, leadTime: 60)
+                            await notificationService.schedule(satName: alertSat, aos: alertModel.aosDate, leadTime: 60)
                         } catch {
                             print(error.localizedDescription)
                         }
